@@ -1,0 +1,98 @@
+suite: Demo No-Code Avanzado (funciones, datos, variables y tablas)
+
+importar:
+  - ./pasos/comunes.steps.yaml
+
+etiquetas: [smoke]
+
+variables:
+  app_url: https://example-local.test/app
+
+funciones:
+  verificar_fila_eliminada:
+    - no_ver_texto: "{{usuario}}"
+
+pruebas:
+  - nombre: Login con funcion importada y lectura de variable dinamica
+    etiquetas: [auth]
+    pasos:
+      - mock_html:
+          url: "**/app"
+          html: |
+            <!doctype html>
+            <html>
+              <head><title>App Avanzada</title></head>
+              <body>
+                <label for="email">Email</label>
+                <input id="email" />
+                <label for="clave">Clave</label>
+                <input id="clave" type="password" />
+                <button onclick="document.getElementById('codigo').textContent = 'ORD-7788'; document.getElementById('estado').textContent = 'OK ' + document.getElementById('email').value">
+                  Entrar
+                </button>
+                <span id="codigo"></span>
+                <p id="estado"></p>
+              </body>
+            </html>
+      - ir_a: "{{app_url}}"
+      - definir: { mi_email: "{{email_aleatorio}}" }
+      - llamar:
+          funcion: completar_login
+          con: { email: "{{mi_email}}", clave: "secreto123" }
+      - ver_valor: { en: Email, valor: "{{mi_email}}" }
+      - guardar_texto: { de: "#codigo", en: codigo_generado }
+      - ver_texto: "OK {{mi_email}}"
+      - ver_texto: "{{codigo_generado}}"
+
+  - nombre: Tabla con botones repetidos usando dentro_de y alerta
+    etiquetas: [tablas]
+    pasos:
+      - mock_html:
+          url: "**/usuarios"
+          html: |
+            <!doctype html>
+            <html>
+              <body>
+                <table>
+                  <tr id="row-1">
+                    <td>Ana Gomez</td>
+                    <td><button onclick="if(confirm('Seguro?')) document.getElementById('row-1').remove()">Eliminar</button></td>
+                  </tr>
+                  <tr id="row-2">
+                    <td>Juan Perez</td>
+                    <td><button onclick="if(confirm('Seguro?')) document.getElementById('row-2').remove()">Eliminar</button></td>
+                  </tr>
+                </table>
+              </body>
+            </html>
+      - ir_a: https://example-local.test/usuarios
+      - aceptar_alerta: true
+      - click: { en: Eliminar, dentro_de: Juan Perez }
+      - llamar: { funcion: verificar_fila_eliminada, con: { usuario: Juan Perez } }
+      - ver_texto: Ana Gomez
+
+  - nombre: Validacion con tabla de datos ({{caso}})
+    etiquetas: [validacion]
+    datos:
+      - { caso: email vacio, email: "", clave: "123", mensaje: "Falta email" }
+      - { caso: clave corta, email: "ana@test.com", clave: "12", mensaje: "Clave muy corta" }
+    pasos:
+      - mock_html:
+          url: "**/validar"
+          html: |
+            <!doctype html>
+            <html>
+              <body>
+                <label for="email">Email</label><input id="email" />
+                <label for="clave">Clave</label><input id="clave" />
+                <button onclick="
+                  const e = document.getElementById('email').value;
+                  const c = document.getElementById('clave').value;
+                  document.getElementById('err').textContent = !e ? 'Falta email' : (c.length < 4 ? 'Clave muy corta' : 'OK');
+                ">Entrar</button>
+                <p id="err"></p>
+              </body>
+            </html>
+      - ir_a: https://example-local.test/validar
+      - llamar: { funcion: completar_login, con: { email: "{{email}}", clave: "{{clave}}" } }
+      - ver_texto: "{{mensaje}}"

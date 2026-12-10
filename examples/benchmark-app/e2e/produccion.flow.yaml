@@ -1,0 +1,45 @@
+suite: TaskFlow v1.0 (condicionales, iframes y pestanas nuevas)
+
+importar:
+  - ./pasos/auth.steps.yaml
+
+etiquetas: [v1]
+
+pruebas:
+  - nombre: Cierra banner opcional, paga en iframe y verifica factura en nueva pestana
+    pasos:
+      - ir_a: http://127.0.0.1:4173/
+
+      # Condicional: cierra el banner si esta visible
+      - si_existe:
+          elemento: Aceptar cookies
+          entonces:
+            - click: Aceptar cookies
+      - no_ver_texto: Aceptar cookies
+
+      # Condicional cuando NO existe: no falla ni frena la prueba
+      - si_existe:
+          elemento: Modal inexistente
+          timeout: 300
+          entonces:
+            - click: Modal inexistente
+
+      - llamar: { funcion: iniciar_sesion, con: { email: "ana@empresa.com", clave: "secreto123" } }
+
+      # Interaccion dentro de un iframe embebido
+      - en_iframe:
+          selector: "#payment-frame"
+          pasos:
+            - escribir: { en: Tarjeta, texto: "4242" }
+            - click: Pagar
+            - ver_texto: "Pago aprobado 4242"
+
+      # Verificacion en una pestana nueva (target="_blank")
+      - en_nueva_pestana:
+          al_hacer_click: Ver factura
+          pasos:
+            - ver_titulo: "Factura #2026-001"
+            - ver_texto: "Estado: Pagada"
+
+      # Seguimos en la pestana principal
+      - ver_texto: Hola ana@empresa.com

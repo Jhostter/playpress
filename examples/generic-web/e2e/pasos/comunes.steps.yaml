@@ -1,0 +1,7 @@
+# Libreria de funciones reutilizables (archivo *.steps.yaml: no corre solo, se importa con `importar:`)
+
+funciones:
+  completar_login:
+    - escribir: { en: Email, texto: "{{email}}" }
+    - escribir: { en: Clave, texto: "{{clave}}" }
+    - click: Entrar

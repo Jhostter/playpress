@@ -1,0 +1,10 @@
+{
+  "name": "example-whatsapp-demo",
+  "private": true,
+  "version": "0.0.0",
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "playpress": "*",
+    "@playpress/plugin-whatsapp": "*"
+  }
+}

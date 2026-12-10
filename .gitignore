@@ -1,0 +1,11 @@
+node_modules/
+.sessions/
+.determinism/
+.playpress/
+playpress-report/
+results/
+test-results/
+playwright-report/
+dist/
+*.log
+*.tgz

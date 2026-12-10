@@ -1,0 +1,58 @@
+suite: Demo No-Code (YAML bilingue sin selectores CSS)
+
+pruebas:
+  - nombre: Formulario completo en espanol
+    pasos:
+      - mock_html:
+          url: "**/registro"
+          html: |
+            <!doctype html>
+            <html>
+              <head><title>Registro Demo</title></head>
+              <body>
+                <h1>Crear cuenta</h1>
+                <label for="email">Email</label>
+                <input id="email" type="email" />
+
+                <label for="pais">Pais</label>
+                <select id="pais">
+                  <option value="ar">Argentina</option>
+                  <option value="mx">Mexico</option>
+                </select>
+
+                <label><input type="checkbox" /> Acepto terminos</label>
+
+                <button onclick="document.getElementById('msg').textContent = 'Hola ' + document.getElementById('email').value">
+                  Registrarme
+                </button>
+                <p id="msg"></p>
+              </body>
+            </html>
+      - ir_a: https://example-local.test/registro
+      - ver_titulo: Registro Demo
+      - escribir: { en: Email, texto: ana@test.com }
+      - seleccionar: { en: Pais, opcion: Argentina }
+      - marcar: Acepto terminos
+      - click: Registrarme
+      - ver_texto: Hola ana@test.com
+
+  - name: Same flow written in English
+    steps:
+      - mock_html:
+          url: "**/hello"
+          html: |
+            <!doctype html>
+            <html>
+              <head><title>Hello Demo</title></head>
+              <body>
+                <h1 id="title">Before click</h1>
+                <button onclick="document.getElementById('title').textContent='After click'">
+                  Change
+                </button>
+              </body>
+            </html>
+      - visit: https://example-local.test/hello
+      - expect_title: Hello Demo
+      - expect_text: Before click
+      - click: Change
+      - expect_text: After click

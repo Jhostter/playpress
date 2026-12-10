@@ -1,0 +1,14 @@
+suite: TaskFlow Flaky Real (latencia de red en /api/sync)
+
+importar:
+  - ./pasos/auth.steps.yaml
+
+etiquetas: [flaky-live]
+
+pruebas:
+  - nombre: Sincronizacion en vivo responde antes de 300ms
+    pasos:
+      - ir_a: http://127.0.0.1:4173/
+      - llamar: { funcion: iniciar_sesion, con: { email: "ana@empresa.com", clave: "secreto123" } }
+      - click: Sincronizar ahora
+      - ver_texto: "Sincronizado: OK"

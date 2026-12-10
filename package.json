@@ -1,0 +1,24 @@
+{
+  "name": "playpress-monorepo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Workspace raiz de Playpress. Los paquetes publicables viven en packages/*; esto nunca se publica.",
+  "workspaces": [
+    "packages/*",
+    "examples/*"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "test:unit": "npm run test:unit --workspaces --if-present",
+    "check": "npm run typecheck && npm run lint && npm run test:unit",
+    "pack:all": "npm pack --workspace packages/core && npm pack --workspace packages/plugin-whatsapp"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/node": "^20",
+    "eslint": "^10.16.0",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.74.0"
+  }
+}

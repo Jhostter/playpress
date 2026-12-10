@@ -1,0 +1,9 @@
+{
+  "name": "example-generic-web",
+  "private": true,
+  "version": "0.0.0",
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "playpress": "*"
+  }
+}

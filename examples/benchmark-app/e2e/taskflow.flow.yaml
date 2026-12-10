@@ -1,0 +1,39 @@
+suite: TaskFlow E2E (No-Code YAML)
+
+importar:
+  - ./pasos/auth.steps.yaml
+
+etiquetas: [benchmark, yaml]
+
+antes:
+  - api_post: { url: http://127.0.0.1:4173/api/reset }
+  - ir_a: http://127.0.0.1:4173/
+
+pruebas:
+  - nombre: Validacion de login ({{caso}})
+    datos:
+      - { caso: email vacio, email: "", clave: "1234", error: "Email obligatorio" }
+      - { caso: clave corta, email: "qa@empresa.com", clave: "12", error: "Clave muy corta" }
+    pasos:
+      - llamar: { funcion: iniciar_sesion, con: { email: "{{email}}", clave: "{{clave}}" } }
+      - ver_texto: "{{error}}"
+
+  - nombre: CRUD completo de tareas (crear, verificar y eliminar fila especifica)
+    pasos:
+      - llamar: { funcion: iniciar_sesion, con: { email: "ana@empresa.com", clave: "secreto123" } }
+      - ver_texto: Hola ana@empresa.com
+      - escribir: { en: Titulo, texto: "Auditar pagos Q4" }
+      - seleccionar: { en: Categoria, opcion: Finanzas }
+      - marcar: Urgente
+      - click: Agregar tarea
+      - ver_texto: "Auditar pagos Q4 [URGENTE]"
+      - aceptar_alerta: true
+      - click: { en: Eliminar, dentro_de: "Auditar pagos Q4" }
+      - no_ver_texto: "Auditar pagos Q4"
+
+  - nombre: Cerrar sesion devuelve al login
+    pasos:
+      - llamar: { funcion: iniciar_sesion, con: { email: "ana@empresa.com", clave: "secreto123" } }
+      - ver_texto: Hola ana@empresa.com
+      - click: Salir
+      - ver_elemento: Iniciar sesion
