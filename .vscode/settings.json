@@ -1,0 +1,10 @@
+{
+  "yaml.schemas": {
+    "./packages/core/schemas/playpress-flow.schema.json": [
+      "*.flow.yaml",
+      "*.flow.yml",
+      "*.steps.yaml",
+      "*.steps.yml"
+    ]
+  }
+}

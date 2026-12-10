@@ -1,13 +1,18 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://playpress.dev/schemas/playpress-flow.schema.json",
+  "$id": "https://raw.githubusercontent.com/Jhostter/playpress/main/packages/core/schemas/playpress-flow.schema.json",
   "title": "Playpress No-Code Flow (.flow.yaml)",
-  "description": "Declarative bilingual (ES/EN) E2E test flow for Playpress.",
+  "description": "Flujo E2E declarativo bilingue (ES/EN) para Playpress.",
   "type": "object",
+  "additionalProperties": false,
   "properties": {
     "suite": { "type": "string", "description": "Nombre del grupo de pruebas (describe)." },
+    "grupo": { "type": "string", "description": "Alias de suite." },
+    "describe": { "type": "string", "description": "Test suite name (EN)." },
     "nombre": { "type": "string", "description": "Nombre de la prueba (ES)." },
     "name": { "type": "string", "description": "Test name (EN)." },
+    "titulo": { "type": "string", "description": "Alias de nombre." },
+    "title": { "type": "string", "description": "Alias of name." },
     "importar": {
       "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }],
       "description": "Archivos .steps.yaml con funciones reutilizables."
@@ -16,12 +21,12 @@
       "oneOf": [{ "type": "string" }, { "type": "array", "items": { "type": "string" } }],
       "description": "External .steps.yaml files with reusable functions."
     },
-    "etiquetas": { "type": "array", "items": { "type": "string" }, "description": "Tags para filtrar con --grep @tag." },
+    "etiquetas": { "type": "array", "items": { "type": "string" }, "description": "Etiquetas para filtrar con --grep @tag." },
     "tags": { "type": "array", "items": { "type": "string" }, "description": "Tags for --grep @tag filtering." },
-    "variables": { "type": "object", "additionalProperties": true },
-    "vars": { "type": "object", "additionalProperties": true },
-    "solo_incluir": { "type": "boolean" },
-    "library": { "type": "boolean" },
+    "variables": { "type": "object", "additionalProperties": true, "description": "Variables disponibles como {{nombre}}." },
+    "vars": { "type": "object", "additionalProperties": true, "description": "Variables available as {{name}}." },
+    "solo_incluir": { "type": "boolean", "description": "Marca el archivo como libreria de pasos/funciones (no corre solo)." },
+    "library": { "type": "boolean", "description": "Marks this file as a reusable library only." },
     "funciones": {
       "type": "object",
       "additionalProperties": { "$ref": "#/definitions/stepList" },
@@ -32,23 +37,47 @@
       "additionalProperties": { "$ref": "#/definitions/stepList" },
       "description": "Named reusable step blocks (EN)."
     },
-    "antes": { "$ref": "#/definitions/stepList", "description": "Pasos ejecutados antes de cada prueba." },
-    "before": { "$ref": "#/definitions/stepList", "description": "Steps executed before each test." },
-    "despues": { "$ref": "#/definitions/stepList", "description": "Pasos ejecutados despues de cada prueba." },
-    "after": { "$ref": "#/definitions/stepList", "description": "Steps executed after each test." },
+    "bloques": { "type": "object", "additionalProperties": { "$ref": "#/definitions/stepList" } },
+    "blocks": { "type": "object", "additionalProperties": { "$ref": "#/definitions/stepList" } },
+    "antes": { "$ref": "#/definitions/stepList", "description": "Pasos ejecutados antes de cada prueba (beforeEach)." },
+    "antes_de_cada": { "$ref": "#/definitions/stepList" },
+    "before": { "$ref": "#/definitions/stepList", "description": "Steps executed before each test (beforeEach)." },
+    "before_each": { "$ref": "#/definitions/stepList" },
+    "despues": { "$ref": "#/definitions/stepList", "description": "Pasos ejecutados despues de cada prueba (afterEach)." },
+    "despues_de_cada": { "$ref": "#/definitions/stepList" },
+    "after": { "$ref": "#/definitions/stepList", "description": "Steps executed after each test (afterEach)." },
+    "after_each": { "$ref": "#/definitions/stepList" },
     "datos": { "type": "array", "items": { "type": "object" }, "description": "Tabla de datos para pruebas data-driven." },
+    "ejemplos": { "type": "array", "items": { "type": "object" } },
     "data": { "type": "array", "items": { "type": "object" }, "description": "Data rows for data-driven tests." },
-    "pasos": { "$ref": "#/definitions/stepList" },
-    "steps": { "$ref": "#/definitions/stepList" },
-    "pruebas": { "type": "array", "items": { "$ref": "#/definitions/testCase" } },
-    "tests": { "type": "array", "items": { "$ref": "#/definitions/testCase" } }
+    "examples": { "type": "array", "items": { "type": "object" } },
+    "pasos": { "$ref": "#/definitions/stepList", "description": "Lista ordenada de pasos de la prueba (ES)." },
+    "steps": { "$ref": "#/definitions/stepList", "description": "Ordered list of test steps (EN)." },
+    "pruebas": { "type": "array", "items": { "$ref": "#/definitions/testCase" }, "description": "Lista de pruebas dentro de la suite (ES)." },
+    "tests": { "type": "array", "items": { "$ref": "#/definitions/testCase" }, "description": "List of tests in the suite (EN)." }
   },
   "definitions": {
+    "targetOrScoped": {
+      "oneOf": [
+        { "type": "string", "description": "Texto visible, etiqueta, placeholder o selector CSS (#id / .clase)." },
+        {
+          "type": "object",
+          "properties": {
+            "en": { "type": "string", "description": "Objetivo (texto, etiqueta o selector)." },
+            "target": { "type": "string", "description": "Target (visible text, label, or CSS selector)." },
+            "dentro_de": { "type": "string", "description": "Acota la busqueda dentro de una fila o tarjeta que contenga este texto." },
+            "within": { "type": "string", "description": "Scope lookup inside a row/card containing this text." },
+            "indice": { "type": "integer", "minimum": 1, "description": "Posicion 1-based si hay varios elementos iguales." },
+            "nth": { "type": "integer", "minimum": 1, "description": "1-based index when multiple elements match." }
+          }
+        }
+      ]
+    },
     "testCase": {
       "type": "object",
       "properties": {
-        "nombre": { "type": "string" },
-        "name": { "type": "string" },
+        "nombre": { "type": "string", "description": "Nombre de la prueba (admite {{variables}})." },
+        "name": { "type": "string", "description": "Test name (supports {{variables}})." },
         "etiquetas": { "type": "array", "items": { "type": "string" } },
         "tags": { "type": "array", "items": { "type": "string" } },
         "variables": { "type": "object", "additionalProperties": true },
@@ -66,87 +95,318 @@
         "minProperties": 1,
         "maxProperties": 1,
         "properties": {
-          "ir_a": { "type": "string" },
-          "visit": { "type": "string" },
-          "click": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "doble_click": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "double_click": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "pasar_mouse": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "hover": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "scroll_a": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "scroll_to": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "escribir": { "type": "object" },
-          "type": { "type": "object" },
-          "limpiar": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "clear": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "presionar": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "press": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "seleccionar": { "type": "object" },
-          "select": { "type": "object" },
-          "marcar": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "check": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "desmarcar": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "uncheck": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "subir_archivo": { "type": "object" },
-          "upload": { "type": "object" },
-          "aceptar_alerta": { "oneOf": [{ "type": "boolean" }, { "type": "string" }] },
+          "ir_a": { "type": "string", "description": "Navega a una URL." },
+          "visit": { "type": "string", "description": "Navigate to a URL." },
+          "click": { "$ref": "#/definitions/targetOrScoped", "description": "Hace click en un boton, enlace o texto." },
+          "doble_click": { "$ref": "#/definitions/targetOrScoped", "description": "Hace doble click en un elemento." },
+          "double_click": { "$ref": "#/definitions/targetOrScoped" },
+          "pasar_mouse": { "$ref": "#/definitions/targetOrScoped", "description": "Mueve el cursor sobre un elemento (hover)." },
+          "hover": { "$ref": "#/definitions/targetOrScoped" },
+          "scroll_a": { "$ref": "#/definitions/targetOrScoped", "description": "Hace scroll hasta que el elemento sea visible." },
+          "scroll_to": { "$ref": "#/definitions/targetOrScoped" },
+          "escribir": {
+            "type": "object",
+            "description": "Escribe texto en un campo por etiqueta o placeholder.",
+            "properties": {
+              "en": { "type": "string", "description": "Etiqueta, placeholder o selector del campo." },
+              "texto": { "type": "string", "description": "Texto a escribir (admite {{variables}})." },
+              "dentro_de": { "type": "string" },
+              "indice": { "type": "integer", "minimum": 1 }
+            },
+            "required": ["en", "texto"]
+          },
+          "type": {
+            "type": "object",
+            "description": "Fill an input field by label or placeholder.",
+            "properties": {
+              "in": { "type": "string" },
+              "target": { "type": "string" },
+              "text": { "type": "string" },
+              "within": { "type": "string" },
+              "nth": { "type": "integer", "minimum": 1 }
+            }
+          },
+          "limpiar": { "$ref": "#/definitions/targetOrScoped", "description": "Limpia el contenido de un campo." },
+          "clear": { "$ref": "#/definitions/targetOrScoped" },
+          "presionar": {
+            "oneOf": [
+              { "type": "string", "description": "Tecla a presionar (ej. Enter, Escape, Tab)." },
+              { "type": "object", "properties": { "en": { "type": "string" }, "tecla": { "type": "string" } }, "required": ["tecla"] }
+            ]
+          },
+          "press": {
+            "oneOf": [
+              { "type": "string" },
+              { "type": "object", "properties": { "in": { "type": "string" }, "key": { "type": "string" } }, "required": ["key"] }
+            ]
+          },
+          "seleccionar": {
+            "type": "object",
+            "description": "Selecciona una opcion de un <select>.",
+            "properties": {
+              "en": { "type": "string" },
+              "opcion": { "type": "string" },
+              "dentro_de": { "type": "string" }
+            },
+            "required": ["en", "opcion"]
+          },
+          "select": {
+            "type": "object",
+            "properties": { "in": { "type": "string" }, "option": { "type": "string" }, "within": { "type": "string" } },
+            "required": ["in", "option"]
+          },
+          "marcar": { "$ref": "#/definitions/targetOrScoped", "description": "Marca un checkbox o radio." },
+          "check": { "$ref": "#/definitions/targetOrScoped" },
+          "desmarcar": { "$ref": "#/definitions/targetOrScoped", "description": "Desmarca un checkbox." },
+          "uncheck": { "$ref": "#/definitions/targetOrScoped" },
+          "subir_archivo": {
+            "type": "object",
+            "description": "Sube un archivo a un <input type=file>.",
+            "properties": { "en": { "type": "string" }, "archivo": { "type": "string" } },
+            "required": ["en", "archivo"]
+          },
+          "upload": {
+            "type": "object",
+            "properties": { "in": { "type": "string" }, "file": { "type": "string" } },
+            "required": ["in", "file"]
+          },
+          "aceptar_alerta": { "oneOf": [{ "type": "boolean" }, { "type": "string" }], "description": "Acepta el proximo alert/confirm/prompt." },
           "accept_dialog": { "oneOf": [{ "type": "boolean" }, { "type": "string" }] },
-          "cancelar_alerta": { "type": "boolean" },
+          "cancelar_alerta": { "type": "boolean", "description": "Cancela el proximo confirm/prompt." },
           "dismiss_dialog": { "type": "boolean" },
-          "llamar": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "call": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "incluir": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "include": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "definir": { "type": "object" },
-          "set": { "type": "object" },
-          "guardar_texto": { "type": "object" },
-          "save_text": { "type": "object" },
-          "guardar_valor": { "type": "object" },
-          "save_value": { "type": "object" },
-          "esperar": { "type": "number" },
+          "llamar": {
+            "description": "Llama a una funcion/bloque reutilizable definido o importado.",
+            "oneOf": [
+              { "type": "string" },
+              {
+                "type": "object",
+                "properties": {
+                  "funcion": { "type": "string" },
+                  "con": { "type": "object", "additionalProperties": true }
+                },
+                "required": ["funcion"]
+              }
+            ]
+          },
+          "call": {
+            "oneOf": [
+              { "type": "string" },
+              {
+                "type": "object",
+                "properties": {
+                  "fn": { "type": "string" },
+                  "with": { "type": "object", "additionalProperties": true }
+                }
+              }
+            ]
+          },
+          "incluir": {
+            "description": "Ejecuta pasos de otro archivo YAML externo.",
+            "oneOf": [
+              { "type": "string" },
+              {
+                "type": "object",
+                "properties": {
+                  "archivo": { "type": "string" },
+                  "con": { "type": "object", "additionalProperties": true }
+                },
+                "required": ["archivo"]
+              }
+            ]
+          },
+          "include": {
+            "oneOf": [
+              { "type": "string" },
+              { "type": "object", "properties": { "file": { "type": "string" }, "with": { "type": "object" } }, "required": ["file"] }
+            ]
+          },
+          "definir": { "type": "object", "additionalProperties": true, "description": "Define variables en tiempo de ejecucion." },
+          "set": { "type": "object", "additionalProperties": true },
+          "guardar_texto": {
+            "type": "object",
+            "description": "Lee el texto visible de un elemento y lo guarda en una variable.",
+            "properties": { "de": { "type": "string" }, "en": { "type": "string" } },
+            "required": ["de", "en"]
+          },
+          "save_text": {
+            "type": "object",
+            "properties": { "from": { "type": "string" }, "as": { "type": "string" } },
+            "required": ["from", "as"]
+          },
+          "guardar_valor": {
+            "type": "object",
+            "description": "Lee el valor actual de un input y lo guarda en una variable.",
+            "properties": { "de": { "type": "string" }, "en": { "type": "string" } },
+            "required": ["de", "en"]
+          },
+          "save_value": {
+            "type": "object",
+            "properties": { "from": { "type": "string" }, "as": { "type": "string" } },
+            "required": ["from", "as"]
+          },
+          "esperar": { "type": "number", "description": "Espera N milisegundos." },
           "wait": { "type": "number" },
-          "esperar_elemento": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "wait_for": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "esperar_respuesta": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "wait_response": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "ver_texto": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "expect_text": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "no_ver_texto": { "type": "string" },
+          "esperar_elemento": { "$ref": "#/definitions/targetOrScoped", "description": "Espera a que un elemento sea visible." },
+          "wait_for": { "$ref": "#/definitions/targetOrScoped" },
+          "esperar_respuesta": {
+            "description": "Espera una respuesta HTTP que coincida con la URL.",
+            "oneOf": [
+              { "type": "string" },
+              { "type": "object", "properties": { "url": { "type": "string" }, "estado": { "type": "integer" }, "timeout": { "type": "number" } }, "required": ["url"] }
+            ]
+          },
+          "wait_response": {
+            "oneOf": [
+              { "type": "string" },
+              { "type": "object", "properties": { "url": { "type": "string" }, "status": { "type": "integer" }, "timeout": { "type": "number" } }, "required": ["url"] }
+            ]
+          },
+          "ver_texto": {
+            "description": "Verifica que un texto es visible en la pagina o dentro de un elemento.",
+            "oneOf": [
+              { "type": "string" },
+              { "type": "object", "properties": { "en": { "type": "string" }, "texto": { "type": "string" }, "dentro_de": { "type": "string" } }, "required": ["texto"] }
+            ]
+          },
+          "expect_text": {
+            "oneOf": [
+              { "type": "string" },
+              { "type": "object", "properties": { "in": { "type": "string" }, "text": { "type": "string" }, "within": { "type": "string" } }, "required": ["text"] }
+            ]
+          },
+          "no_ver_texto": { "type": "string", "description": "Verifica que un texto NO aparece en la pagina." },
           "expect_no_text": { "type": "string" },
-          "ver_valor": { "type": "object" },
-          "expect_value": { "type": "object" },
-          "ver_titulo": { "type": "string" },
+          "ver_valor": {
+            "type": "object",
+            "description": "Verifica el valor actual de un input.",
+            "properties": { "en": { "type": "string" }, "valor": { "type": "string" } },
+            "required": ["en", "valor"]
+          },
+          "expect_value": {
+            "type": "object",
+            "properties": { "in": { "type": "string" }, "value": { "type": "string" } },
+            "required": ["in", "value"]
+          },
+          "ver_titulo": { "type": "string", "description": "Verifica que el titulo de la pestana contiene ese texto." },
           "expect_title": { "type": "string" },
-          "ver_url": { "type": "string" },
+          "ver_url": { "type": "string", "description": "Verifica que la URL actual contiene ese fragmento." },
           "expect_url": { "type": "string" },
-          "ver_elemento": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "expect_visible": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "no_ver_elemento": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "expect_hidden": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "ver_habilitado": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "expect_enabled": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "ver_deshabilitado": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "expect_disabled": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "comparar_captura": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "expect_screenshot": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "captura": { "type": "string" },
+          "ver_elemento": { "$ref": "#/definitions/targetOrScoped", "description": "Verifica que un elemento es visible." },
+          "expect_visible": { "$ref": "#/definitions/targetOrScoped" },
+          "no_ver_elemento": { "$ref": "#/definitions/targetOrScoped", "description": "Verifica que un elemento esta oculto." },
+          "expect_hidden": { "$ref": "#/definitions/targetOrScoped" },
+          "ver_habilitado": { "$ref": "#/definitions/targetOrScoped", "description": "Verifica que un elemento esta habilitado." },
+          "expect_enabled": { "$ref": "#/definitions/targetOrScoped" },
+          "ver_deshabilitado": { "$ref": "#/definitions/targetOrScoped", "description": "Verifica que un elemento esta deshabilitado." },
+          "expect_disabled": { "$ref": "#/definitions/targetOrScoped" },
+          "comparar_captura": {
+            "description": "Visual regression: compara la pantalla o elemento contra una imagen base.",
+            "oneOf": [
+              { "type": "string" },
+              { "type": "object", "properties": { "nombre": { "type": "string" }, "en": { "type": "string" }, "tolerancia": { "type": "number" } } }
+            ]
+          },
+          "expect_screenshot": {
+            "oneOf": [
+              { "type": "string" },
+              { "type": "object", "properties": { "name": { "type": "string" }, "target": { "type": "string" }, "tolerance": { "type": "number" } } }
+            ]
+          },
+          "captura": { "type": "string", "description": "Guarda una captura PNG y la adjunta al reporte." },
           "screenshot": { "type": "string" },
-          "recargar": { "type": "boolean" },
+          "recargar": { "type": "boolean", "description": "Recarga la pagina actual." },
           "reload": { "type": "boolean" },
-          "volver": { "type": "boolean" },
+          "volver": { "type": "boolean", "description": "Vuelve a la pagina anterior." },
           "back": { "type": "boolean" },
-          "api_get": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "api_post": { "type": "object" },
-          "api_put": { "type": "object" },
-          "api_delete": { "oneOf": [{ "type": "string" }, { "type": "object" }] },
-          "mock_html": { "type": "object" },
-          "mock_json": { "type": "object" },
-          "si_existe": { "type": "object" },
-          "if_visible": { "type": "object" },
-          "en_iframe": { "type": "object" },
-          "in_iframe": { "type": "object" },
-          "en_nueva_pestana": { "type": "object" },
-          "on_new_tab": { "type": "object" }
+          "api_get": {
+            "oneOf": [
+              { "type": "string" },
+              { "type": "object", "properties": { "url": { "type": "string" }, "estado": { "type": "integer" }, "guardar_en": { "type": "string" } }, "required": ["url"] }
+            ]
+          },
+          "api_post": {
+            "type": "object",
+            "properties": { "url": { "type": "string" }, "datos": {}, "estado": { "type": "integer" }, "guardar_en": { "type": "string" } },
+            "required": ["url"]
+          },
+          "api_put": {
+            "type": "object",
+            "properties": { "url": { "type": "string" }, "datos": {}, "estado": { "type": "integer" }, "guardar_en": { "type": "string" } },
+            "required": ["url"]
+          },
+          "api_delete": {
+            "oneOf": [
+              { "type": "string" },
+              { "type": "object", "properties": { "url": { "type": "string" }, "estado": { "type": "integer" } }, "required": ["url"] }
+            ]
+          },
+          "mock_html": {
+            "type": "object",
+            "properties": { "url": { "type": "string" }, "html": { "type": "string" } },
+            "required": ["url", "html"]
+          },
+          "mock_json": {
+            "type": "object",
+            "properties": { "url": { "type": "string" }, "datos": {}, "estado": { "type": "integer" } },
+            "required": ["url", "datos"]
+          },
+          "si_existe": {
+            "type": "object",
+            "description": "Ejecuta pasos solo si el elemento aparece dentro del timeout.",
+            "properties": {
+              "elemento": { "type": "string" },
+              "timeout": { "type": "number" },
+              "entonces": { "$ref": "#/definitions/stepList" },
+              "sino": { "$ref": "#/definitions/stepList" }
+            },
+            "required": ["elemento", "entonces"]
+          },
+          "if_visible": {
+            "type": "object",
+            "properties": {
+              "target": { "type": "string" },
+              "timeout": { "type": "number" },
+              "then": { "$ref": "#/definitions/stepList" },
+              "else": { "$ref": "#/definitions/stepList" }
+            },
+            "required": ["target", "then"]
+          },
+          "en_iframe": {
+            "type": "object",
+            "description": "Ejecuta pasos dentro de un iframe embebido.",
+            "properties": {
+              "selector": { "type": "string" },
+              "pasos": { "$ref": "#/definitions/stepList" }
+            },
+            "required": ["selector", "pasos"]
+          },
+          "in_iframe": {
+            "type": "object",
+            "properties": {
+              "selector": { "type": "string" },
+              "steps": { "$ref": "#/definitions/stepList" }
+            },
+            "required": ["selector", "steps"]
+          },
+          "en_nueva_pestana": {
+            "type": "object",
+            "description": "Hace click para abrir una nueva pestana/popup y ejecuta pasos alli.",
+            "properties": {
+              "al_hacer_click": { "$ref": "#/definitions/targetOrScoped" },
+              "pasos": { "$ref": "#/definitions/stepList" },
+              "cerrar": { "type": "boolean" }
+            },
+            "required": ["al_hacer_click", "pasos"]
+          },
+          "on_new_tab": {
+            "type": "object",
+            "properties": {
+              "on_click": { "$ref": "#/definitions/targetOrScoped" },
+              "steps": { "$ref": "#/definitions/stepList" },
+              "close": { "type": "boolean" }
+            },
+            "required": ["on_click", "steps"]
+          }
         }
       }
     }

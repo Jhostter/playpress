@@ -34,6 +34,9 @@ function yamlQuote(val: string): string {
   return val;
 }
 
+const SCHEMA_HEADER =
+  '# yaml-language-server: $schema=https://raw.githubusercontent.com/Jhostter/playpress/main/packages/core/schemas/playpress-flow.schema.json';
+
 /** Convierte una lista de pasos grabados en un archivo `.flow.yaml` limpio y legible. */
 export function serializeRecordedFlow(
   name: string,
@@ -41,7 +44,7 @@ export function serializeRecordedFlow(
   lang: 'es' | 'en' = 'es'
 ): string {
   const es = lang === 'es';
-  const lines: string[] = [];
+  const lines: string[] = [SCHEMA_HEADER];
   lines.push(`${es ? 'nombre' : 'name'}: ${yamlQuote(name)}`);
   lines.push(`${es ? 'pasos' : 'steps'}:`);
 

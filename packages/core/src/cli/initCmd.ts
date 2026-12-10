@@ -30,12 +30,37 @@ test('ejemplo: visita una pagina y verifica su titulo', async ({ ui, page }) => 
 });
 `;
 
-const EXAMPLE_FLOW_TEMPLATE = `nombre: Ejemplo no-code - visita una pagina y verifica su titulo
+const EXAMPLE_FLOW_TEMPLATE = `# yaml-language-server: $schema=../node_modules/playpress/schemas/playpress-flow.schema.json
+nombre: Ejemplo no-code - visita una pagina y verifica su titulo
 pasos:
   - ir_a: https://example.com
   - ver_titulo: Example
   - ver_texto: Example Domain
 `;
+
+function ensureVscodeYamlSchema(cwd: string): void {
+  const vscodeDir = path.join(cwd, '.vscode');
+  const settingsPath = path.join(vscodeDir, 'settings.json');
+  const schemaKey = './node_modules/playpress/schemas/playpress-flow.schema.json';
+  const patterns = ['*.flow.yaml', '*.flow.yml', '*.steps.yaml', '*.steps.yml'];
+
+  let settings: Record<string, unknown> = {};
+  if (fs.existsSync(settingsPath)) {
+    try {
+      settings = JSON.parse(fs.readFileSync(settingsPath, 'utf-8'));
+    } catch {
+      return; // No tocar un settings.json con comentarios o sintaxis personalizada.
+    }
+  }
+
+  const schemas = (settings['yaml.schemas'] as Record<string, unknown> | undefined) ?? {};
+  if (schemas[schemaKey]) return;
+
+  fs.mkdirSync(vscodeDir, { recursive: true });
+  settings['yaml.schemas'] = { ...schemas, [schemaKey]: patterns };
+  fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2) + '\n');
+  console.log('Configurado autocompletado YAML en .vscode/settings.json');
+}
 
 const GITIGNORE_LINES = [
   '.determinism/',
@@ -65,6 +90,7 @@ export function runInit(args: string[] = []): void {
   fs.mkdirSync(e2eDir, { recursive: true });
   if (nocode) {
     writeIfMissing(path.join(e2eDir, 'ejemplo.flow.yaml'), EXAMPLE_FLOW_TEMPLATE, 'e2e/ejemplo.flow.yaml');
+    ensureVscodeYamlSchema(cwd);
   } else {
     writeIfMissing(path.join(e2eDir, 'example.spec.ts'), EXAMPLE_TEST_TEMPLATE, 'e2e/example.spec.ts');
   }
