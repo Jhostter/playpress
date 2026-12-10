@@ -1,6 +1,6 @@
 {
   "name": "playpress",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "E2E testing framework over Playwright with no-code YAML flows, interactive recorder, automatic screenshots, and flaky test diagnostics.",
   "license": "MIT",
   "homepage": "https://github.com/Jhostter/playpress#readme",

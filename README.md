@@ -101,7 +101,8 @@ pruebas:
 | **Esperas y aserciones** | `esperar` / `wait`, `esperar_elemento` / `wait_for`, `esperar_respuesta` / `wait_response`, `ver_texto` / `expect_text`, `no_ver_texto` / `expect_no_text`, `ver_valor` / `expect_value`, `ver_titulo` / `expect_title`, `ver_url` / `expect_url`, `ver_elemento` / `expect_visible`, `no_ver_elemento` / `expect_hidden`, `ver_habilitado` / `expect_enabled`, `ver_deshabilitado` / `expect_disabled` |
 | **API, mocks y visual** | `api_get`, `api_post`, `api_put`, `api_delete`, `mock_html`, `mock_json`, `captura` / `screenshot`, `comparar_captura` / `expect_screenshot` |
 
-> **Autocompletado en VS Code / Cursor:** el paquete incluye el JSON Schema en `node_modules/playpress/schemas/playpress-flow.schema.json`.
+> **Autocompletado en tu IDE (VS Code / Cursor / Windsurf):**
+> `npx playpress init --nocode` configura automáticamente `.vscode/settings.json` y `npx playpress record` incluye la cabecera `# yaml-language-server: $schema=...` en cada flujo generado. Con la extensión oficial **YAML** de Red Hat instalada, tenés autocompletado de todos los comandos, propiedades y validación de errores en tiempo real.
 
 ---
 

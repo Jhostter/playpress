@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Enriched JSON Schema (`schemas/playpress-flow.schema.json`) with full property autocomplete and descriptions for all bilingual actions.
+- Automatic IDE autocomplete setup: `.vscode/settings.json` configured by `npx playpress init --nocode` and `# yaml-language-server: $schema=...` headers added by `init` and `record`.
+
 ## 1.0.0
 
 - **Stable v1.0 release** of `playpress` and `@playpress/plugin-whatsapp`.

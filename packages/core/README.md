@@ -55,6 +55,10 @@ pruebas:
 - **Control flow:** `si_existe` / `if_visible`, `en_iframe` / `in_iframe`, `en_nueva_pestana` / `on_new_tab`
 - **API, Mocks & Visual:** `api_get`, `api_post`, `api_put`, `api_delete`, `mock_html`, `mock_json`, `captura` / `screenshot`, `comparar_captura` / `expect_screenshot`
 
+### IDE Autocomplete (VS Code / Cursor)
+
+`npx playpress init --nocode` automatically configures `.vscode/settings.json` and `npx playpress record` adds the `# yaml-language-server: $schema=...` header to generated flows. With the Red Hat **YAML** extension installed, you get live autocomplete and validation for all `.flow.yaml` / `.steps.yaml` files.
+
 ## Flaky test diagnosis
 
 Playpress runs with `retries: 0` by default and records determinism metadata (seed + network latency) for every run. When a test fails:
